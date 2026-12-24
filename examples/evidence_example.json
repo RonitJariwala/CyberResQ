@@ -1,0 +1,4 @@
+[
+  {"id": "E001", "time": "2026-01-10T14:01:12Z", "source": "downloads_folder", "type": "file_download", "actor": "FreeGame.exe", "detail": "FreeGame.exe was saved to the Downloads folder"},
+  {"id": "E002", "time": "2026-01-10T15:00:00Z", "time_meaning": "collected_at", "source": "running_processes", "type": "untrusted_process", "actor": "freegame.exe", "detail": "freegame.exe is running from C:\\Users\\Sam\\Downloads\\FreeGame.exe (signature: missing)"}
+]

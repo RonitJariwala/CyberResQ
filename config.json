@@ -1,0 +1,11 @@
+{
+  "note": "Starting guesses for ranking, not real probabilities. Tune them and justify each change in your report.",
+  "link_strength": {"active_session": 0.9, "saved_password": 0.9, "reused_password": 0.8, "email_reset": 0.7},
+  "device_basis": {"proven": 1.0, "suspected": 0.65, "possible": 0.3},
+  "two_factor_multiplier": 0.4,
+  "strange_activity_reach": 0.8,
+  "impact": {"email": 9, "bank": 10, "work": 8, "shopping": 6, "social": 5, "other": 4},
+  "severity_points": {"malware_ran": 30, "persistence": 15, "passwords_exposed": 25, "account_misused": 15, "files_encrypted": 60},
+  "confidence_weight": {"confirmed": 1.0, "likely": 0.8, "possible": 0.5},
+  "escalate_at": 80
+}

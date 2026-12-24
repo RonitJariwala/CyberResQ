@@ -1,6 +1,7 @@
-# Cyberattack recovery assistant: starter
+# Cyberattack recovery assistant
 
-The full recovery workflow running on two made-up attacks. Nothing on your computer is scanned.
+A student prototype that turns evidence from a hacked device into a plain-language
+map of what to secure first, then guides recovery one step at a time.
 
 ## Run it
 Needs Python 3.10 or newer.
@@ -8,32 +9,41 @@ Needs Python 3.10 or newer.
     python -m venv .venv
     .venv\Scripts\activate          (Windows)
     source .venv/bin/activate       (Mac or Linux)
-    pip install -r requirements.txt
+    pip install -r requirements-dev.txt
     python -m uvicorn app.main:app --reload
 
 Open http://127.0.0.1:8000. Run the tests with `python -m pytest`.
 
-## Where each flowchart step lives
-| Flowchart step | Code |
+## Files
+| File | What it does |
 |---|---|
-| Report the incident | `workflow.report` |
-| Contain the damage | `workflow.contain`, text in `recovery.py` |
-| Collect evidence | fake files in `data/`, later `collector/` |
-| Analyse and build timeline | `analysis.py` |
-| Blast radius map | `blast_radius.py` |
-| Score the severity | `recovery.score_severity` |
-| Guided recovery or escalate | `recovery.build_plan` |
-| Verify, loop back if needed | `workflow.verify` |
-| Harden and monitor | `recovery.HARDENING` |
+| `config.json` | Every score and weight in one place |
+| `app/main.py` | Web API |
+| `app/workflow.py` | The flowchart: stages and the order they must happen in |
+| `app/models.py` | Checks incoming data |
+| `app/questionnaire.py` | Turns answers into accounts, links and evidence |
+| `app/analysis.py` | Detection rules, confidence, and the check on AI wording |
+| `app/explainer.py` | Optional LLM |
+| `app/blast_radius.py` | The map and the order to secure accounts |
+| `app/recovery.py` | Containment, severity, recovery steps, prevention |
+| `app/report.py` | Printable incident report |
+| `app/storage.py` | SQLite storage |
+| `collector/` | Read-only Windows evidence collector (untested on Windows) |
+| `data/`, `examples/` | Practice attacks and a sample evidence file |
+| `docs/` | Design, evaluation plan and task split |
 
-## What is fake or missing
-- Evidence and rescan results come from `data/*.json`.
-- `analysis.explain` is a placeholder. No LLM is connected.
-- `collector/collect_windows.py` has not been tested on Windows. Use a test VM.
-- Severity points and map strengths are guesses for you to tune and justify.
-- No database, login or encryption yet. Don't put real people's data in it.
+## Turn on the AI (optional)
+It is off by default because it sends findings and evidence text to an outside company.
+Email addresses are hidden first, but other personal details may remain. Use made-up data.
 
-## What to build next
-**Person A:** test the collector in a VM, add a clean baseline, then YARA and Sigma rules.
-**Person B:** build the account questionnaire, connect an LLM in `explain`, then move to React and PostgreSQL.
-# CyberResQ
+    pip install anthropic
+
+Then set `RECOVERY_USE_LLM=1` and `ANTHROPIC_API_KEY` before starting the server.
+`RECOVERY_MODEL` changes the model. If the AI fails, the app uses the rule wording.
+
+## Known limits
+- No login and no encryption. Run it on your own computer with made-up data only.
+- The collector can't see programs reading browser passwords, so real evidence reaches
+  "suspected" on the map, not "proven", until you add Windows file auditing.
+- Weights are guesses until you evaluate them.
+- A clean check lowers the risk. It never proves a device is clean.

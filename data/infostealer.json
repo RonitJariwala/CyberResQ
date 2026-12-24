@@ -1,0 +1,33 @@
+{
+  "id": "infostealer",
+  "title": "Password-stealing malware on a laptop",
+  "user_report": "I installed a free video editor yesterday. Today my Instagram posted things I didn't write.",
+  "device": {"id": "laptop", "label": "Windows laptop"},
+  "evidence": [
+    {"id": "E01", "time": "2026-01-10T14:01:12", "source": "browser_history", "type": "file_download", "actor": "FreeVideoEditor.exe", "detail": "FreeVideoEditor.exe was downloaded from an unfamiliar website"},
+    {"id": "E02", "time": "2026-01-10T14:03:05", "source": "process_log", "type": "untrusted_process", "actor": "FreeVideoEditor.exe", "detail": "FreeVideoEditor.exe ran from Downloads without a trusted signature"},
+    {"id": "E03", "time": "2026-01-10T14:03:41", "source": "startup_items", "type": "new_startup_item", "actor": "FreeVideoEditor.exe", "detail": "FreeVideoEditor.exe added itself to the programs that start with Windows"},
+    {"id": "E04", "time": "2026-01-10T14:04:10", "source": "file_access_log", "type": "browser_store_read", "actor": "FreeVideoEditor.exe", "detail": "FreeVideoEditor.exe opened the sign-in details saved in the browser"},
+    {"id": "E05", "time": "2026-01-10T14:04:55", "source": "network_log", "type": "unknown_upload", "actor": "FreeVideoEditor.exe", "detail": "FreeVideoEditor.exe sent 2.1 MB to 203.0.113.50"},
+    {"id": "E06", "time": "2026-01-11T09:17:30", "source": "account_activity", "type": "unfamiliar_login", "actor": "instagram", "detail": "Instagram showed a login from a device the user doesn't recognise"}
+  ],
+  "accounts": [
+    {"id": "gmail", "label": "Gmail", "type": "email", "impact": 9, "two_factor": false},
+    {"id": "bank", "label": "Bank", "type": "bank", "impact": 10, "two_factor": true},
+    {"id": "instagram", "label": "Instagram", "impact": 5, "two_factor": false},
+    {"id": "shopping", "label": "Shopping site", "impact": 6, "two_factor": false}
+  ],
+  "links": [
+    {"from": "laptop", "to": "gmail", "kind": "active_session"},
+    {"from": "laptop", "to": "instagram", "kind": "saved_password"},
+    {"from": "gmail", "to": "instagram", "kind": "email_reset"},
+    {"from": "gmail", "to": "bank", "kind": "email_reset"},
+    {"from": "gmail", "to": "shopping", "kind": "email_reset"}
+  ],
+  "rescan": {
+    "clean": [],
+    "threat_remains": [
+      {"id": "R01", "time": "2026-01-11T18:20:00", "source": "startup_items", "type": "new_startup_item", "actor": "FreeVideoEditor.exe", "detail": "FreeVideoEditor.exe is still in the programs that start with Windows"}
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "ransomware",
+  "title": "Ransomware on a small office computer",
+  "user_report": "None of our files open and there is a note asking for payment.",
+  "device": {"id": "office_pc", "label": "Office computer"},
+  "evidence": [
+    {"id": "E01", "time": "2026-01-12T08:40:02", "source": "process_log", "type": "untrusted_process", "actor": "invoice_viewer.exe", "detail": "invoice_viewer.exe ran without a trusted signature"},
+    {"id": "E02", "time": "2026-01-12T08:44:19", "source": "file_access_log", "type": "mass_file_change", "actor": "invoice_viewer.exe", "detail": "3,412 files were renamed in four minutes"},
+    {"id": "E03", "time": "2026-01-12T08:48:50", "source": "file_scan", "type": "ransom_note", "actor": "invoice_viewer.exe", "detail": "A file called HOW_TO_RECOVER.txt appeared in 61 folders"}
+  ],
+  "accounts": [
+    {"id": "work_email", "label": "Work email", "type": "email", "impact": 9, "two_factor": false},
+    {"id": "accounting", "label": "Accounting software", "impact": 9, "two_factor": true}
+  ],
+  "links": [
+    {"from": "office_pc", "to": "work_email", "kind": "saved_password"},
+    {"from": "work_email", "to": "accounting", "kind": "email_reset"}
+  ],
+  "rescan": {
+    "clean": [],
+    "threat_remains": [
+      {"id": "R01", "time": "2026-01-13T10:00:00", "source": "file_access_log", "type": "mass_file_change", "actor": "invoice_viewer.exe", "detail": "Files are still being renamed"}
+    ]
+  }
+}

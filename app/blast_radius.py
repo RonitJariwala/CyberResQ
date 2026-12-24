@@ -85,7 +85,7 @@ def build_map(case, claims):
                       for n in graph.successors(acc_id) if n in accounts)
         found.append({
             "id": acc_id, "label": acc["label"], "type": acc.get("type", "other"),
-            "two_factor": acc["two_factor"], "hops": hops(acc_id), "reach": round(score, 2),
+            "two_factor": acc["two_factor"], "hops": hops(acc_id), "via": parent.get(acc_id), "reach": round(score, 2),
             "risk": "high" if score >= 0.6 else "medium" if score >= 0.3 else "low",
             "priority": round(score * (acc["impact"] + unlocks), 1),
             "reason": ", and ".join(reasons), "evidence": sorted(set(evidence)),

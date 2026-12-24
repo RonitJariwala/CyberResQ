@@ -108,3 +108,22 @@ def test_report_is_escaped_and_delete_works(client):
 
 def test_other_host_names_are_refused(client):
     assert client.get("/api/incidents", headers={"host": "evil.example"}).status_code == 400
+
+
+def test_steps_can_be_undone_even_after_the_last_one(client):
+    base, i = practice(client, "infostealer")
+    assert client.post(base + "/steps/S1/undo").json()["stage"] == "recover"
+    assert finish(client, base, i)["stage"] == "verify"
+    i = client.post(base + "/steps/S2/undo").json()
+    assert i["stage"] == "recover"
+    assert [s["id"] for s in i["plan"] if not s["done"]] == ["S2"]
+    assert client.post(base + "/steps/S99/undo").status_code == 404
+    client.post(base + "/steps/S2/done")
+    client.post(base + "/verify", json={"outcome": "clean"})
+    assert client.post(base + "/steps/S1/undo").status_code == 409
+
+
+def test_map_says_how_each_account_is_reached(client):
+    _, i = practice(client, "infostealer")
+    assert {a["id"]: a["via"] for a in i["map"]["accounts"]} == {
+        "gmail": "laptop", "instagram": "laptop", "bank": "gmail", "shopping": "gmail"}

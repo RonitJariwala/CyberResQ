@@ -54,6 +54,17 @@ def finish_step(incident, step_id):
         incident["stage"] = "verify"
 
 
+def undo_step(incident, step_id):
+    """Reopen a step marked done by mistake, even if it was the last one."""
+    if incident["stage"] != "verify":
+        need(incident, "recover")
+    step = next((s for s in incident["plan"] if s["id"] == step_id), None)
+    if step is None:
+        raise KeyError(step_id)
+    step["done"] = False
+    incident["stage"] = "recover"
+
+
 def verify(incident, outcome=None, evidence=None):
     """Check again using new evidence, or the outcome the person picked."""
     need(incident, "verify")

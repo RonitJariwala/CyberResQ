@@ -14,7 +14,8 @@ from .report import build_report
 app = FastAPI(title="Cyberattack recovery assistant")
 # There is no login, so only answer requests made to this computer.
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
-app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
+DIST = ROOT / "frontend" / "dist"  # the built React app
+app.mount("/assets", StaticFiles(directory=DIST / "assets", check_dir=False), name="assets")
 
 
 class Practice(BaseModel):
@@ -40,7 +41,9 @@ def saved(incident):
 
 @app.get("/")
 def page():
-    return FileResponse(ROOT / "static" / "index.html")
+    if not (DIST / "index.html").is_file():
+        raise HTTPException(503, "Build the interface first: cd frontend, npm install, npm run build")
+    return FileResponse(DIST / "index.html")
 
 
 @app.get("/api/scenarios")
@@ -97,6 +100,16 @@ def finish_step(incident_id: str, step_id: str):
     incident = load(incident_id)
     try:
         wf.finish_step(incident, step_id)
+    except KeyError:
+        raise HTTPException(404, "Step not found")
+    return saved(incident)
+
+
+@app.post("/api/incidents/{incident_id}/steps/{step_id}/undo")
+def undo_step(incident_id: str, step_id: str):
+    incident = load(incident_id)
+    try:
+        wf.undo_step(incident, step_id)
     except KeyError:
         raise HTTPException(404, "Step not found")
     return saved(incident)
